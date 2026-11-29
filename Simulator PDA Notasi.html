@@ -1,0 +1,434 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Simulator PDA Notasi</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: kolom kontrol di atas, dua kolom kerja (diagram+tape | stack+penjelasan), tabel jejak, lalu catatan cara kerja.
+   Warna: biru-abu netral, aksen teal untuk state aktif, hijau/merah hanya untuk terima/tolak. */
+:root {
+  --bg: #f5f7f9; --surface: #ffffff; --surface-2: #eaeff3; --line: #cfd8df;
+  --fg: #16212b; --muted: #5a6b79;
+  --accent: #0b7f78; --accent-soft: #d3efec; --accent-fg: #ffffff;
+  --ok: #17803d; --ok-soft: #d9f1e1; --bad: #b3261e; --bad-soft: #fbdedb;
+  --stack-z: #8a99a6; --stack-p: #c2570c; --stack-x: #0b7f78;
+  --font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f171e; --surface: #17222c; --surface-2: #1f2d39; --line: #2d3d4a;
+  --fg: #e4ebf0; --muted: #93a4b1;
+  --accent: #3cc4ba; --accent-soft: #123d3b; --accent-fg: #06201e;
+  --ok: #5fd18a; --ok-soft: #14361f; --bad: #ff8a80; --bad-soft: #43201d;
+  --stack-z: #6b7c89; --stack-p: #f0914d; --stack-x: #3cc4ba; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #0f171e; --surface: #17222c; --surface-2: #1f2d39; --line: #2d3d4a;
+  --fg: #e4ebf0; --muted: #93a4b1;
+  --accent: #3cc4ba; --accent-soft: #123d3b; --accent-fg: #06201e;
+  --ok: #5fd18a; --ok-soft: #14361f; --bad: #ff8a80; --bad-soft: #43201d;
+  --stack-z: #6b7c89; --stack-p: #f0914d; --stack-x: #3cc4ba; color-scheme: dark; }
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: var(--font-sans); font-size: 15px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 24px 48px; }
+.wrap { max-width: 1080px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+h1 { font-size: 1.6rem; line-height: 1.2; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+h2 { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.09em; color: var(--muted); margin: 0 0 10px; font-weight: 600; }
+p { margin: 0; }
+.sub { color: var(--muted); margin-top: 6px; max-width: 65ch; }
+code, .mono { font-family: var(--font-mono); }
+
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 16px; min-width: 0; }
+.bar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+input[type=text] { flex: 1 1 260px; min-width: 0; font: 500 1.05rem var(--font-mono); padding: 10px 12px; color: var(--fg);
+  background: var(--bg); border: 1px solid var(--line); border-radius: 6px; }
+input[type=text]:focus-visible, button:focus-visible, input[type=range]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button { font: 600 0.9rem var(--font-sans); padding: 9px 14px; border-radius: 6px; border: 1px solid var(--line); background: var(--surface-2); color: var(--fg); cursor: pointer; }
+button:hover:not(:disabled) { border-color: var(--accent); }
+button:disabled { opacity: 0.45; cursor: default; }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+.chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.chip { font: 500 0.82rem var(--font-mono); padding: 4px 10px; border-radius: 999px; background: var(--bg); border: 1px solid var(--line); cursor: pointer; color: var(--fg); }
+.chip:hover { border-color: var(--accent); }
+
+.verdicts { display: flex; gap: 10px; flex-wrap: wrap; }
+.verdict { display: flex; gap: 8px; align-items: center; padding: 6px 12px; border-radius: 6px; font-weight: 600; font-size: 0.9rem; border: 1px solid var(--line); background: var(--surface); }
+.verdict.ok { background: var(--ok-soft); color: var(--ok); border-color: var(--ok); }
+.verdict.bad { background: var(--bad-soft); color: var(--bad); border-color: var(--bad); }
+.verdict small { font-weight: 500; opacity: 0.9; }
+
+.tabs { display: flex; gap: 6px; }
+.tab { border-radius: 6px 6px 0 0; border-bottom: none; }
+.tab[aria-selected=true] { background: var(--surface); border-color: var(--accent); color: var(--accent); box-shadow: 0 2px 0 var(--surface); position: relative; z-index: 1; }
+
+.work { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 16px; }
+.col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+
+.tape { display: flex; gap: 6px; flex-wrap: wrap; font-family: var(--font-mono); }
+.tok { padding: 6px 10px; border: 1px solid var(--line); border-radius: 5px; background: var(--bg); text-align: center; min-width: 38px; transition: background .15s, border-color .15s; }
+.tok small { display: block; font-size: 0.62rem; color: var(--muted); letter-spacing: 0.04em; }
+.tok.done { opacity: 0.55; }
+.tok.now { background: var(--accent-soft); border-color: var(--accent); opacity: 1; font-weight: 600; }
+
+.diagram { overflow-x: auto; }
+svg { display: block; width: 100%; height: auto; min-width: 460px; max-height: 300px; }
+.node circle { fill: var(--surface); stroke: var(--stack-z); stroke-width: 2; transition: fill .2s, stroke .2s; }
+.node.final circle.ring { fill: none; }
+.node text { fill: var(--fg); font: 600 15px var(--font-mono); text-anchor: middle; }
+.node text.cap { font: 400 10.5px var(--font-sans); fill: var(--muted); }
+.node.active circle { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 3.5; }
+.node.active.dead circle { fill: var(--bad-soft); stroke: var(--bad); }
+.node.accepted circle { fill: var(--ok-soft); stroke: var(--ok); stroke-width: 3.5; }
+.edge { fill: none; stroke: var(--stack-z); stroke-width: 1.8; marker-end: url(#arr); transition: stroke .2s; }
+.edge.on { stroke: var(--accent); stroke-width: 3.5; marker-end: url(#arrOn); }
+.elabel { font: 500 11.5px var(--font-mono); fill: var(--muted); text-anchor: middle; }
+.elabel.on { fill: var(--accent); font-weight: 600; }
+.legend-note { font-size: 0.82rem; color: var(--muted); margin-top: 6px; }
+
+.stackbox { display: flex; flex-direction: column-reverse; gap: 4px; min-height: 230px; justify-content: flex-start; padding: 10px; background: var(--bg);
+  border: 1px solid var(--line); border-top: none; border-radius: 0 0 8px 8px; }
+.cell { height: 34px; display: flex; align-items: center; justify-content: space-between; padding: 0 12px; border-radius: 4px; font: 600 1rem var(--font-mono); color: #fff; }
+.cell.Z { background: var(--stack-z); } .cell.P { background: var(--stack-p); } .cell.X { background: var(--stack-x); color: var(--accent-fg); }
+.cell em { font: 400 0.72rem var(--font-sans); font-style: normal; opacity: 0.9; }
+.cell.new { animation: drop .28s ease-out; }
+.cell.top { box-shadow: 0 0 0 2px var(--fg); }
+@keyframes drop { from { transform: translateY(-26px); opacity: 0; } to { transform: none; opacity: 1; } }
+.stackhead { font: 600 0.72rem var(--font-sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); padding: 6px 10px; border: 1px solid var(--line); border-bottom: none; border-radius: 8px 8px 0 0; background: var(--surface-2); display: flex; justify-content: space-between; }
+
+.explain { display: flex; flex-direction: column; gap: 10px; }
+.explain .row { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 10px; align-items: baseline; }
+.explain .k { font: 600 0.72rem var(--font-sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.explain .v { min-width: 0; overflow-wrap: anywhere; }
+.rule { font-family: var(--font-mono); font-size: 0.88rem; background: var(--bg); padding: 4px 8px; border-radius: 4px; border: 1px solid var(--line); display: inline-block; }
+.explain.bad .why { color: var(--bad); font-weight: 600; }
+.explain.ok .why { color: var(--ok); font-weight: 600; }
+
+.controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.controls .grow { flex: 1; }
+.counter { font: 500 0.88rem var(--font-mono); color: var(--muted); }
+.speed { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; color: var(--muted); }
+input[type=range] { accent-color: var(--accent); width: 110px; }
+
+.tablewrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font: 400 0.88rem var(--font-mono); min-width: 520px; }
+th { text-align: left; font: 600 0.72rem var(--font-sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); padding: 6px 10px; border-bottom: 1px solid var(--line); }
+td { padding: 6px 10px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+tr.cur td { background: var(--accent-soft); }
+tr.future td { color: var(--muted); }
+tr { cursor: pointer; }
+
+.howto { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.howto div { border-top: 2px solid var(--accent); padding-top: 8px; }
+.howto b { display: block; margin-bottom: 4px; }
+.howto p { font-size: 0.9rem; color: var(--muted); }
+.defs { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-top: 16px; }
+.defs pre { margin: 0; font: 400 0.82rem/1.55 var(--font-mono); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; overflow-x: auto; }
+
+@media (max-width: 820px) { .work { grid-template-columns: minmax(0, 1fr); } .howto { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .cell.new { animation: none; } * { transition: none !important; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Simulator PDA untuk notasi Infix dan Postfix</h1>
+    <p class="sub">Ketik ekspresi, lalu jalankan automata langkah demi langkah. Lihat state aktif, isi stack, dan aturan transisi yang dipakai di tiap token.</p>
+  </header>
+
+  <section class="panel">
+    <div class="bar">
+      <input type="text" id="expr" value="(a + b) * c" aria-label="Ekspresi" autocomplete="off" spellcheck="false">
+      <button class="primary" id="go">Jalankan</button>
+    </div>
+    <div class="chips" id="examples" aria-label="Contoh ekspresi"></div>
+    <p class="legend-note">Postfix: pisahkan token dengan spasi, misalnya <code>3 4 + 2 *</code>. Operator: <code>+ - * / ^ %</code>.</p>
+  </section>
+
+  <div class="verdicts" id="verdicts" aria-live="polite"></div>
+
+  <section>
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" id="tab-infix" aria-selected="true">PDA Infix</button>
+      <button class="tab" role="tab" id="tab-postfix" aria-selected="false">PDA Postfix</button>
+    </div>
+    <div class="panel" style="border-top-left-radius:0">
+      <div class="controls">
+        <button id="reset">Reset</button>
+        <button id="prev">Mundur</button>
+        <button id="next" class="primary">Maju</button>
+        <button id="play">Putar</button>
+        <span class="speed">Kecepatan <input type="range" id="speed" min="1" max="5" value="3" aria-label="Kecepatan putar"></span>
+        <span class="grow"></span>
+        <span class="counter" id="counter"></span>
+      </div>
+    </div>
+  </section>
+
+  <div class="work">
+    <div class="col">
+      <section class="panel"><h2>Pita token</h2><div class="tape" id="tape"></div></section>
+      <section class="panel"><h2>Diagram state</h2><div class="diagram" id="diagram"></div>
+        <p class="legend-note">Garis tebal menunjukkan transisi yang baru dipakai. Format label: <code>input, top-stack / aksi</code>. Transisi lain yang tidak digambar menuju state <b>dead</b> (ditolak).</p></section>
+    </div>
+    <div class="col">
+      <section>
+        <div class="stackhead"><span>Stack</span><span>puncak di atas</span></div>
+        <div class="stackbox" id="stack"></div>
+      </section>
+      <section class="panel"><h2>Langkah ini</h2>
+        <div class="explain" id="explain"></div></section>
+    </div>
+  </div>
+
+  <section class="panel"><h2>Jejak lengkap (klik baris untuk melompat)</h2>
+    <div class="tablewrap"><table><thead><tr><th>#</th><th>Token</th><th>State</th><th>Stack</th><th>Aksi</th></tr></thead><tbody id="trace"></tbody></table></div></section>
+
+  <section class="panel">
+    <h2>Cara pengerjaan</h2>
+    <div class="howto">
+      <div><b>1. Tokenisasi</b><p>Teks dipecah menjadi token: NUM (bilangan), ID (identifier), OP (operator), LP dan RP (kurung) memakai ekspresi reguler.</p></div>
+      <div><b>2. Jalankan PDA</b><p>Token dibaca dari kiri ke kanan. Tiap token memicu satu transisi: pindah state dan/atau push atau pop pada stack.</p></div>
+      <div><b>3. Keputusan</b><p>Setelah token habis, input diterima bila PDA berhenti di kondisi akhir yang sah. Transisi yang tidak ada berarti state dead dan input ditolak.</p></div>
+    </div>
+    <div class="defs">
+      <pre><b>PDA Infix</b>
+Q = {s0, s1, qf}
+Γ = {Z, P}
+s0 : menunggu operand
+s1 : menunggu operator
+
+δ(s0, operand, *) = (s1, -)
+δ(s0, "(",     *) = (s0, push P)
+δ(s1, operator,*) = (s0, -)
+δ(s1, ")",     P) = (s1, pop P)
+δ(s1, ε,       Z) = qf</pre>
+      <pre><b>PDA Postfix</b>
+Q = {q0, qf}
+Γ = {Z, X}
+X : satu nilai di stack
+
+δ(q0, operand,  *)  = (q0, push X)
+δ(q0, operator, XX) = (q0, pop X,
+                       pop X, push X)
+δ(q0, ε,        ZX) = qf</pre>
+      <pre><b>Simbol stack</b>
+Z : dasar stack (penanda kosong)
+P : satu "(" yang belum ditutup
+X : satu nilai yang menunggu
+    operator
+
+Infix butuh stack untuk kurung
+bersarang. Postfix butuh stack
+untuk menghitung operand.
+Finite Automata biasa tidak bisa.</pre>
+    </div>
+  </section>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var EXAMPLES = ["(a + b) * c", "((1+2)*(3-4))/5", "3 4 + 2 *", "a b c * +", "5", "a + * b", "(a + b", "3 4 + +"];
+  var RE = /\s*(?:(\d+(?:\.\d+)?)|([A-Za-z_][A-Za-z0-9_]*)|([+\-*\/^%])|(\()|(\)))/y;
+
+  function tokenize(s) {
+    var out = [], pos = 0, m;
+    s = s.replace(/\s+$/, "");
+    while (pos < s.length) {
+      RE.lastIndex = pos; m = RE.exec(s);
+      if (!m) { var bad = s.slice(pos).trim()[0]; throw new Error("Karakter tidak dikenal: '" + bad + "'"); }
+      var kind = m[1] ? "NUM" : m[2] ? "ID" : m[3] ? "OP" : m[4] ? "LP" : "RP";
+      out.push({ k: kind, v: m[1] || m[2] || m[3] || m[4] || m[5] });
+      pos = RE.lastIndex;
+    }
+    return out;
+  }
+  var isOperand = function (t) { return t.k === "NUM" || t.k === "ID"; };
+
+  // Setiap langkah: {i, state, stack, action, rule, why, edge, end}
+  function runInfix(tokens) {
+    var state = "s0", stack = ["Z"], steps = [];
+    function add(i, action, rule, edge, end, why) { steps.push({ i: i, state: state, stack: stack.slice(), action: action, rule: rule, edge: edge, end: end || null, why: why || "" }); }
+    add(-1, "Inisialisasi", "Awal", null, null, "State awal s0, stack berisi penanda dasar Z.");
+    for (var n = 0; n < tokens.length; n++) {
+      var t = tokens[n], v = t.v;
+      if (state === "s0" && isOperand(t)) { state = "s1"; add(n, "Baca operand", "δ(s0, operand, *) = (s1, -)", "i-op", null, "Operand diterima. Berikutnya harus operator atau ')'."); }
+      else if (state === "s0" && t.k === "LP") { stack.push("P"); add(n, "Push P", "δ(s0, '(', *) = (s0, push P)", "i-lp", null, "Kurung buka dicatat di stack."); }
+      else if (state === "s1" && t.k === "OP") { state = "s0"; add(n, "Baca operator", "δ(s1, operator, *) = (s0, -)", "i-opr", null, "Operator diterima. Berikutnya harus operand atau '('."); }
+      else if (state === "s1" && t.k === "RP" && stack[stack.length - 1] === "P") { stack.pop(); add(n, "Pop P", "δ(s1, ')', P) = (s1, pop P)", "i-rp", null, "Kurung tutup memadankan satu kurung buka."); }
+      else {
+        var why = state === "s1" && t.k === "RP" ? "Kurung tutup '" + v + "' tidak punya pasangan '(' di stack."
+          : state === "s0" && t.k === "RP" ? "Kurung tutup '" + v + "' muncul saat PDA menunggu operand."
+          : state === "s0" ? "'" + v + "' muncul saat PDA menunggu operand (operator di posisi operand)."
+          : "'" + v + "' muncul saat PDA menunggu operator (dua operand berurutan).";
+        state = "dead"; add(n, "Ditolak", "Tidak ada transisi", null, "bad", why); return steps;
+      }
+    }
+    if (state === "s1" && stack.length === 1) { state = "qf"; add(tokens.length, "Akhir input", "δ(s1, ε, Z) = qf", "i-end", "ok", "Input habis, state s1, dan tidak ada '(' tersisa. Diterima."); }
+    else { var w = state === "s0" ? "Ekspresi berakhir di s0: masih menunggu operand (kosong atau berakhir pada operator)." : "Ada " + (stack.length - 1) + " tanda kurung buka yang belum ditutup."; state = "dead"; add(tokens.length, "Ditolak", "Tidak ada transisi", null, "bad", w); }
+    return steps;
+  }
+
+  function runPostfix(tokens) {
+    var state = "q0", stack = ["Z"], steps = [];
+    function add(i, action, rule, edge, end, why) { steps.push({ i: i, state: state, stack: stack.slice(), action: action, rule: rule, edge: edge, end: end || null, why: why || "" }); }
+    add(-1, "Inisialisasi", "Awal", null, null, "State awal q0, stack berisi penanda dasar Z.");
+    for (var n = 0; n < tokens.length; n++) {
+      var t = tokens[n], v = t.v;
+      if (isOperand(t)) { stack.push("X"); add(n, "Push X", "δ(q0, operand, *) = (q0, push X)", "p-op", null, "Operand menjadi satu nilai di stack."); }
+      else if (t.k === "OP") {
+        if (stack.length >= 3 && stack[stack.length - 1] === "X" && stack[stack.length - 2] === "X") {
+          stack.pop(); stack.pop(); stack.push("X");
+          add(n, "Pop 2 X, push X", "δ(q0, operator, XX) = (q0, pop X, pop X, push X)", "p-opr", null, "Operator '" + v + "' memakai dua nilai teratas dan menghasilkan satu nilai.");
+        } else { state = "dead"; add(n, "Ditolak", "Tidak ada transisi", null, "bad", "Operator '" + v + "' butuh dua nilai di stack, tetapi hanya ada " + (stack.length - 1) + "."); return steps; }
+      } else { state = "dead"; add(n, "Ditolak", "Tidak ada transisi", null, "bad", "Postfix tidak memakai tanda kurung."); return steps; }
+    }
+    if (stack.length === 2) { state = "qf"; add(tokens.length, "Akhir input", "δ(q0, ε, ZX) = qf", "p-end", "ok", "Input habis dan tepat satu nilai tersisa. Diterima."); }
+    else { var w = stack.length === 1 ? "Stack kosong: tidak ada operand." : "Tersisa " + (stack.length - 1) + " nilai: operand berlebih atau operator kurang."; state = "dead"; add(tokens.length, "Ditolak", "Tidak ada transisi", null, "bad", w); }
+    return steps;
+  }
+
+  // ---------- diagram SVG ----------
+  var DEFS = '<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--stack-z)"/></marker>' +
+    '<marker id="arrOn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--accent)"/></marker></defs>';
+  function node(id, x, y, cap, final) {
+    return '<g class="node' + (final ? ' final' : '') + '" id="n-' + id + '"><circle cx="' + x + '" cy="' + y + '" r="40"/>' + (final ? '<circle class="ring" cx="' + x + '" cy="' + y + '" r="33" stroke="var(--stack-z)" stroke-width="1.6"/>' : '') +
+      '<text x="' + x + '" y="' + (y + 5) + '">' + id + '</text><text class="cap" x="' + x + '" y="' + (y + 62) + '">' + cap + '</text></g>';
+  }
+  function edge(id, d, lx, ly, label) { return '<path class="edge" id="e-' + id + '" d="' + d + '"/><text class="elabel" id="l-' + id + '" x="' + lx + '" y="' + ly + '">' + label + '</text>'; }
+  var DIAGRAMS = {
+    infix: '<svg viewBox="0 0 640 250" role="img" aria-label="Diagram state PDA infix">' + DEFS +
+      '<path class="edge" d="M20 110 H66"/>' +
+      node("s0", 110, 110, "menunggu operand") + node("s1", 320, 110, "menunggu operator") + node("qf", 530, 110, "terima", true) +
+      edge("i-op", "M152 100 H278", 215, 90, "operand, *") +
+      edge("i-opr", "M282 128 Q215 170 148 128", 215, 158, "operator, *") +
+      edge("i-lp", "M92 72 C70 8 150 8 128 72", 110, 10, "( , * / push P") +
+      edge("i-rp", "M302 72 C280 8 360 8 338 72", 320, 10, ") , P / pop P") +
+      edge("i-end", "M362 110 H488", 425, 100, "ε , Z") + '</svg>',
+    postfix: '<svg viewBox="0 0 640 270" role="img" aria-label="Diagram state PDA postfix">' + DEFS +
+      '<path class="edge" d="M60 125 H106"/>' +
+      node("q0", 150, 125, "", false) + node("qf", 470, 125, "terima", true) +
+      edge("p-op", "M130 88 C100 14 200 14 170 88", 150, 18, "operand, * / push X") +
+      edge("p-opr", "M130 162 C100 236 200 236 170 162", 150, 236, "operator, XX / pop 2, push X") +
+      edge("p-end", "M192 125 H428", 310, 115, "ε , ZX") + '</svg>'
+  };
+  // ---------- state aplikasi ----------
+  var $ = function (id) { return document.getElementById(id); };
+  var S = { tokens: [], runs: { infix: [], postfix: [] }, mode: "infix", pos: 0, timer: null, error: null, prevLen: 1 };
+
+  function esc(s) { return String(s).replace(/[&<>]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]; }); }
+  function steps() { return S.runs[S.mode]; }
+
+  function load() {
+    stop();
+    var text = $("expr").value;
+    try { S.tokens = tokenize(text); if (!S.tokens.length) throw new Error("Ekspresi kosong."); S.error = null; }
+    catch (e) { S.error = e.message; S.tokens = []; S.runs = { infix: [], postfix: [] }; render(); return; }
+    S.runs.infix = runInfix(S.tokens); S.runs.postfix = runPostfix(S.tokens);
+    S.pos = 0; S.prevLen = 1;
+    render();
+  }
+
+  function renderVerdicts() {
+    var box = $("verdicts");
+    if (S.error) { box.innerHTML = '<div class="verdict bad">Error leksikal <small>' + esc(S.error) + '</small></div>'; return; }
+    var i = S.runs.infix, p = S.runs.postfix;
+    var oi = i[i.length - 1].end === "ok", op = p[p.length - 1].end === "ok";
+    var label = oi && op ? "Infix dan Postfix (operand tunggal)" : oi ? "Infix" : op ? "Postfix" : "Bukan infix maupun postfix";
+    box.innerHTML = '<div class="verdict ' + (oi ? "ok" : "bad") + '">Infix: ' + (oi ? "diterima" : "ditolak") + '</div>' +
+      '<div class="verdict ' + (op ? "ok" : "bad") + '">Postfix: ' + (op ? "diterima" : "ditolak") + '</div>' +
+      '<div class="verdict">Kesimpulan: <b>' + label + '</b></div>';
+  }
+
+  function render() {
+    renderVerdicts();
+    document.querySelectorAll(".tab").forEach(function (b) { b.setAttribute("aria-selected", String(b.id === "tab-" + S.mode)); });
+    $("diagram").innerHTML = DIAGRAMS[S.mode];
+    if (S.error) { $("tape").innerHTML = ""; $("stack").innerHTML = ""; $("trace").innerHTML = ""; $("counter").textContent = ""; $("explain").className = "explain bad"; $("explain").innerHTML = '<div class="row"><span class="k">Error</span><span class="v why">' + esc(S.error) + '</span></div>'; setBtns(true); return; }
+    var st = steps()[S.pos], all = steps();
+
+    // pita token
+    $("tape").innerHTML = S.tokens.map(function (t, n) {
+      var cls = st.i === n ? "now" : (n < st.i || st.i >= S.tokens.length) ? "done" : "";
+      return '<div class="tok ' + cls + '">' + esc(t.v) + '<small>' + t.k + '</small></div>';
+    }).join("");
+
+    // diagram: state aktif + transisi terakhir
+    var sel = document.getElementById("n-" + st.state);
+    if (sel) { sel.classList.add("active"); if (st.end === "ok") sel.classList.add("accepted"); }
+    if (st.edge) { var e = $("e-" + st.edge), l = $("l-" + st.edge); if (e) e.classList.add("on"); if (l) l.classList.add("on"); }
+
+    // stack
+    var html = st.stack.map(function (s, n) {
+      var isTop = n === st.stack.length - 1, isNew = isTop && st.stack.length > S.prevLen;
+      var cap = s === "Z" ? "dasar" : s === "P" ? "kurung buka" : "nilai";
+      return '<div class="cell ' + s + (isTop ? " top" : "") + (isNew ? " new" : "") + '">' + s + '<em>' + cap + '</em></div>';
+    }).join("");
+    $("stack").innerHTML = html; S.prevLen = st.stack.length;
+
+    // penjelasan
+    var tokLabel = st.i < 0 ? "(awal)" : st.i >= S.tokens.length ? "(akhir input)" : S.tokens[st.i].v + "  [" + S.tokens[st.i].k + "]";
+    var cls = st.end === "ok" ? "ok" : st.end === "bad" ? "bad" : "";
+    $("explain").className = "explain " + cls;
+    $("explain").innerHTML =
+      '<div class="row"><span class="k">Token</span><span class="v mono">' + esc(tokLabel) + '</span></div>' +
+      '<div class="row"><span class="k">State</span><span class="v mono">' + st.state + '</span></div>' +
+      '<div class="row"><span class="k">Aksi</span><span class="v">' + esc(st.action) + '</span></div>' +
+      '<div class="row"><span class="k">Aturan</span><span class="v"><span class="rule">' + esc(st.rule) + '</span></span></div>' +
+      '<div class="row"><span class="k">Alasan</span><span class="v why">' + esc(st.why) + '</span></div>';
+
+    // tabel jejak
+    $("trace").innerHTML = all.map(function (s, n) {
+      var tk = s.i < 0 ? "(awal)" : s.i >= S.tokens.length ? "(akhir)" : S.tokens[s.i].v;
+      return '<tr data-n="' + n + '" class="' + (n === S.pos ? "cur" : n > S.pos ? "future" : "") + '"><td>' + n + '</td><td>' + esc(tk) + '</td><td>' + s.state + '</td><td>' + s.stack.join(" ") + '</td><td>' + esc(s.action) + '</td></tr>';
+    }).join("");
+
+    $("counter").textContent = "langkah " + S.pos + " / " + (all.length - 1);
+    setBtns(false);
+  }
+
+  function setBtns(dis) {
+    var last = !S.error && S.pos >= steps().length - 1;
+    $("prev").disabled = dis || S.pos === 0; $("reset").disabled = dis || S.pos === 0;
+    $("next").disabled = dis || last; $("play").disabled = dis;
+    $("play").textContent = S.timer ? "Jeda" : (last ? "Ulangi" : "Putar");
+  }
+
+  function stop() { if (S.timer) { clearInterval(S.timer); S.timer = null; } }
+  function go(n) { S.pos = Math.max(0, Math.min(steps().length - 1, n)); S.prevLen = S.pos > 0 ? steps()[S.pos - 1].stack.length : 1; render(); }
+  function play() {
+    if (S.timer) { stop(); render(); return; }
+    if (S.pos >= steps().length - 1) { S.pos = 0; S.prevLen = 1; }
+    var ms = [1600, 1200, 850, 500, 250][+$("speed").value - 1];
+    S.timer = setInterval(function () { if (S.pos >= steps().length - 1) { stop(); render(); return; } go(S.pos + 1); }, ms);
+    render();
+  }
+
+  $("go").onclick = load;
+  $("expr").addEventListener("keydown", function (e) { if (e.key === "Enter") load(); });
+  $("next").onclick = function () { stop(); go(S.pos + 1); };
+  $("prev").onclick = function () { stop(); go(S.pos - 1); };
+  $("reset").onclick = function () { stop(); go(0); };
+  $("play").onclick = play;
+  $("tab-infix").onclick = function () { stop(); S.mode = "infix"; S.pos = 0; S.prevLen = 1; render(); };
+  $("tab-postfix").onclick = function () { stop(); S.mode = "postfix"; S.pos = 0; S.prevLen = 1; render(); };
+  $("trace").addEventListener("click", function (e) { var tr = e.target.closest("tr"); if (tr) { stop(); go(+tr.dataset.n); } });
+  $("speed").oninput = function () { if (S.timer) { stop(); play(); } };
+  document.addEventListener("keydown", function (e) {
+    if (e.target.tagName === "INPUT") return;
+    if (e.key === "ArrowRight") { stop(); go(S.pos + 1); } else if (e.key === "ArrowLeft") { stop(); go(S.pos - 1); }
+  });
+  $("examples").innerHTML = EXAMPLES.map(function (x) { return '<button class="chip" type="button">' + esc(x) + '</button>'; }).join("");
+  $("examples").addEventListener("click", function (e) {
+    if (e.target.classList.contains("chip")) {
+      $("expr").value = e.target.textContent; load();
+      if (!S.error) {
+        var ri = S.runs.infix, rp = S.runs.postfix;
+        S.mode = (rp[rp.length - 1].end === "ok" && ri[ri.length - 1].end !== "ok") ? "postfix" : "infix";
+        render();
+      }
+    }
+  });
+  load();
+})();
+</script>
+
+</body></html>
