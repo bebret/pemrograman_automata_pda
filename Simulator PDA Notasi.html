@@ -1,4 +1,3 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Simulator PDA Notasi</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
@@ -87,7 +86,7 @@ svg { display: block; width: 100%; height: auto; min-width: 460px; max-height: 3
 .stackbox { display: flex; flex-direction: column-reverse; gap: 4px; min-height: 230px; justify-content: flex-start; padding: 10px; background: var(--bg);
   border: 1px solid var(--line); border-top: none; border-radius: 0 0 8px 8px; }
 .cell { height: 34px; display: flex; align-items: center; justify-content: space-between; padding: 0 12px; border-radius: 4px; font: 600 1rem var(--font-mono); color: #fff; }
-.cell.Z { background: var(--stack-z); } .cell.P { background: var(--stack-p); } .cell.X { background: var(--stack-x); color: var(--accent-fg); }
+.cell.Z { background: var(--stack-z); } .cell.P, .cell.N { background: var(--stack-p); color: var(--accent-fg); } .cell.X { background: var(--stack-x); color: var(--accent-fg); }
 .cell em { font: 400 0.72rem var(--font-sans); font-style: normal; opacity: 0.9; }
 .cell.new { animation: drop .28s ease-out; }
 .cell.top { box-shadow: 0 0 0 2px var(--fg); }
@@ -129,7 +128,7 @@ tr { cursor: pointer; }
 
 <div class="wrap">
   <header>
-    <h1>Simulator PDA untuk notasi Infix dan Postfix</h1>
+    <h1>Simulator PDA untuk notasi Infix, Postfix, dan Prefix</h1>
     <p class="sub">Ketik ekspresi, lalu jalankan automata langkah demi langkah. Lihat state aktif, isi stack, dan aturan transisi yang dipakai di tiap token.</p>
   </header>
 
@@ -139,7 +138,7 @@ tr { cursor: pointer; }
       <button class="primary" id="go">Jalankan</button>
     </div>
     <div class="chips" id="examples" aria-label="Contoh ekspresi"></div>
-    <p class="legend-note">Postfix: pisahkan token dengan spasi, misalnya <code>3 4 + 2 *</code>. Operator: <code>+ - * / ^ %</code>.</p>
+    <p class="legend-note">Postfix dan prefix: pisahkan token dengan spasi, misalnya <code>3 4 + 2 *</code> atau <code>* + 3 4 2</code>. Operator: <code>+ - * / ^ %</code>.</p>
   </section>
 
   <div class="verdicts" id="verdicts" aria-live="polite"></div>
@@ -148,6 +147,7 @@ tr { cursor: pointer; }
     <div class="tabs" role="tablist">
       <button class="tab" role="tab" id="tab-infix" aria-selected="true">PDA Infix</button>
       <button class="tab" role="tab" id="tab-postfix" aria-selected="false">PDA Postfix</button>
+      <button class="tab" role="tab" id="tab-prefix" aria-selected="false">PDA Prefix</button>
     </div>
     <div class="panel" style="border-top-left-radius:0">
       <div class="controls">
@@ -209,15 +209,28 @@ X : satu nilai di stack
 δ(q0, operator, XX) = (q0, pop X,
                        pop X, push X)
 δ(q0, ε,        ZX) = qf</pre>
+      <pre><b>PDA Prefix</b>
+Q = {q0, qf}
+Γ = {Z, N}
+Stack awal : Z N
+N : satu operand yang masih
+    dibutuhkan
+
+δ(q0, operand,  N) = (q0, pop N)
+δ(q0, operator, N) = (q0, pop N,
+                       push N, push N)
+δ(q0, ε,        Z) = qf</pre>
       <pre><b>Simbol stack</b>
 Z : dasar stack (penanda kosong)
 P : satu "(" yang belum ditutup
 X : satu nilai yang menunggu
-    operator
+    operator (postfix)
+N : satu operand yang masih
+    dibutuhkan (prefix)
 
 Infix butuh stack untuk kurung
-bersarang. Postfix butuh stack
-untuk menghitung operand.
+bersarang. Postfix dan prefix butuh
+stack untuk menghitung operand.
 Finite Automata biasa tidak bisa.</pre>
     </div>
   </section>
@@ -226,7 +239,7 @@ Finite Automata biasa tidak bisa.</pre>
 <script>
 (function () {
   "use strict";
-  var EXAMPLES = ["(a + b) * c", "((1+2)*(3-4))/5", "3 4 + 2 *", "a b c * +", "5", "a + * b", "(a + b", "3 4 + +"];
+  var EXAMPLES = ["(a + b) * c", "((1+2)*(3-4))/5", "3 4 + 2 *", "a b c * +", "+ a b", "* + a b - c d", "- / a b * c d", "5", "a + * b", "+ a", "(a + b", "3 4 + +"];
   var RE = /\s*(?:(\d+(?:\.\d+)?)|([A-Za-z_][A-Za-z0-9_]*)|([+\-*\/^%])|(\()|(\)))/y;
 
   function tokenize(s) {
@@ -286,6 +299,26 @@ Finite Automata biasa tidak bisa.</pre>
     return steps;
   }
 
+  // Prefix: stack awal Z N (butuh satu ekspresi lengkap). Operator mengganti satu N dengan dua N,
+  // operand menghapus satu N. Diterima bila stack tinggal Z saat input habis.
+  function runPrefix(tokens) {
+    var state = "q0", stack = ["Z", "N"], steps = [];
+    function add(i, action, rule, edge, end, why) { steps.push({ i: i, state: state, stack: stack.slice(), action: action, rule: rule, edge: edge, end: end || null, why: why || "" }); }
+    add(-1, "Inisialisasi", "Stack awal = Z N", null, null, "State awal q0. Stack awal Z N berarti PDA membutuhkan satu ekspresi lengkap (satu N).");
+    for (var n = 0; n < tokens.length; n++) {
+      var t = tokens[n], v = t.v, top = stack[stack.length - 1];
+      if (top === "N" && isOperand(t)) { stack.pop(); add(n, "Pop N", "δ(q0, operand, N) = (q0, pop N)", "x-op", null, "Operand '" + v + "' memenuhi satu kebutuhan operand."); }
+      else if (top === "N" && t.k === "OP") { stack.pop(); stack.push("N"); stack.push("N"); add(n, "Pop N, push N, push N", "δ(q0, operator, N) = (q0, pop N, push N, push N)", "x-opr", null, "Operator '" + v + "' memenuhi satu kebutuhan, tetapi membutuhkan dua operand baru, jadi stack diberi dua N."); }
+      else {
+        var why = (t.k === "LP" || t.k === "RP") ? "Prefix tidak memakai tanda kurung." : "Ekspresi sudah lengkap (stack hanya Z), tetapi masih ada token '" + v + "'.";
+        state = "dead"; add(n, "Ditolak", "Tidak ada transisi", null, "bad", why); return steps;
+      }
+    }
+    if (stack.length === 1) { state = "qf"; add(tokens.length, "Akhir input", "δ(q0, ε, Z) = qf", "x-end", "ok", "Input habis dan semua kebutuhan operand terpenuhi (stack hanya Z). Diterima."); }
+    else { var w = "Masih kurang " + (stack.length - 1) + " operand (tersisa " + (stack.length - 1) + " N di stack)."; state = "dead"; add(tokens.length, "Ditolak", "Tidak ada transisi", null, "bad", w); }
+    return steps;
+  }
+
   // ---------- diagram SVG ----------
   var DEFS = '<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--stack-z)"/></marker>' +
     '<marker id="arrOn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--accent)"/></marker></defs>';
@@ -308,33 +341,42 @@ Finite Automata biasa tidak bisa.</pre>
       node("q0", 150, 125, "", false) + node("qf", 470, 125, "terima", true) +
       edge("p-op", "M130 88 C100 14 200 14 170 88", 150, 18, "operand, * / push X") +
       edge("p-opr", "M130 162 C100 236 200 236 170 162", 150, 236, "operator, XX / pop 2, push X") +
-      edge("p-end", "M192 125 H428", 310, 115, "ε , ZX") + '</svg>'
+      edge("p-end", "M192 125 H428", 310, 115, "ε , ZX") + '</svg>',
+    prefix: '<svg viewBox="0 0 640 270" role="img" aria-label="Diagram state PDA prefix">' + DEFS +
+      '<path class="edge" d="M60 125 H106"/><text class="elabel" x="50" y="108">stack awal: Z N</text>' +
+      node("q0", 150, 125, "", false) + node("qf", 470, 125, "terima", true) +
+      edge("x-op", "M130 88 C100 14 200 14 170 88", 150, 18, "operand, N / pop N") +
+      edge("x-opr", "M130 162 C100 236 200 236 170 162", 150, 236, "operator, N / pop N, push N, push N") +
+      edge("x-end", "M192 125 H428", 310, 115, "ε , Z") + '</svg>'
   };
   // ---------- state aplikasi ----------
   var $ = function (id) { return document.getElementById(id); };
-  var S = { tokens: [], runs: { infix: [], postfix: [] }, mode: "infix", pos: 0, timer: null, error: null, prevLen: 1 };
+  var S = { tokens: [], runs: { infix: [], postfix: [], prefix: [] }, mode: "infix", pos: 0, timer: null, error: null, prevLen: 1 };
 
   function esc(s) { return String(s).replace(/[&<>]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]; }); }
+  var MODES = ["infix", "postfix", "prefix"];
   function steps() { return S.runs[S.mode]; }
+  function accepted(m) { var r = S.runs[m]; return r.length > 0 && r[r.length - 1].end === "ok"; }
+  function initLen() { var s = steps(); return s.length ? s[0].stack.length : 1; }
 
   function load() {
     stop();
     var text = $("expr").value;
     try { S.tokens = tokenize(text); if (!S.tokens.length) throw new Error("Ekspresi kosong."); S.error = null; }
-    catch (e) { S.error = e.message; S.tokens = []; S.runs = { infix: [], postfix: [] }; render(); return; }
-    S.runs.infix = runInfix(S.tokens); S.runs.postfix = runPostfix(S.tokens);
-    S.pos = 0; S.prevLen = 1;
+    catch (e) { S.error = e.message; S.tokens = []; S.runs = { infix: [], postfix: [], prefix: [] }; render(); return; }
+    S.runs.infix = runInfix(S.tokens); S.runs.postfix = runPostfix(S.tokens); S.runs.prefix = runPrefix(S.tokens);
+    if (!accepted(S.mode)) { var okMode = MODES.filter(accepted)[0]; if (okMode) S.mode = okMode; }
+    S.pos = 0; S.prevLen = initLen();
     render();
   }
 
   function renderVerdicts() {
     var box = $("verdicts");
     if (S.error) { box.innerHTML = '<div class="verdict bad">Error leksikal <small>' + esc(S.error) + '</small></div>'; return; }
-    var i = S.runs.infix, p = S.runs.postfix;
-    var oi = i[i.length - 1].end === "ok", op = p[p.length - 1].end === "ok";
-    var label = oi && op ? "Infix dan Postfix (operand tunggal)" : oi ? "Infix" : op ? "Postfix" : "Bukan infix maupun postfix";
-    box.innerHTML = '<div class="verdict ' + (oi ? "ok" : "bad") + '">Infix: ' + (oi ? "diterima" : "ditolak") + '</div>' +
-      '<div class="verdict ' + (op ? "ok" : "bad") + '">Postfix: ' + (op ? "diterima" : "ditolak") + '</div>' +
+    var NAMES = { infix: "Infix", postfix: "Postfix", prefix: "Prefix" };
+    var okList = MODES.filter(accepted).map(function (m) { return NAMES[m]; });
+    var label = okList.length === 0 ? "Bukan infix, postfix, maupun prefix" : okList.length === 3 ? "Infix, Postfix, dan Prefix (operand tunggal)" : okList.join(" dan ");
+    box.innerHTML = MODES.map(function (m) { var ok = accepted(m); return '<div class="verdict ' + (ok ? "ok" : "bad") + '">' + NAMES[m] + ': ' + (ok ? "diterima" : "ditolak") + '</div>'; }).join("") +
       '<div class="verdict">Kesimpulan: <b>' + label + '</b></div>';
   }
 
@@ -359,7 +401,7 @@ Finite Automata biasa tidak bisa.</pre>
     // stack
     var html = st.stack.map(function (s, n) {
       var isTop = n === st.stack.length - 1, isNew = isTop && st.stack.length > S.prevLen;
-      var cap = s === "Z" ? "dasar" : s === "P" ? "kurung buka" : "nilai";
+      var cap = s === "Z" ? "dasar" : s === "P" ? "kurung buka" : s === "N" ? "butuh operand" : "nilai";
       return '<div class="cell ' + s + (isTop ? " top" : "") + (isNew ? " new" : "") + '">' + s + '<em>' + cap + '</em></div>';
     }).join("");
     $("stack").innerHTML = html; S.prevLen = st.stack.length;
@@ -393,10 +435,10 @@ Finite Automata biasa tidak bisa.</pre>
   }
 
   function stop() { if (S.timer) { clearInterval(S.timer); S.timer = null; } }
-  function go(n) { S.pos = Math.max(0, Math.min(steps().length - 1, n)); S.prevLen = S.pos > 0 ? steps()[S.pos - 1].stack.length : 1; render(); }
+  function go(n) { S.pos = Math.max(0, Math.min(steps().length - 1, n)); S.prevLen = S.pos > 0 ? steps()[S.pos - 1].stack.length : initLen(); render(); }
   function play() {
     if (S.timer) { stop(); render(); return; }
-    if (S.pos >= steps().length - 1) { S.pos = 0; S.prevLen = 1; }
+    if (S.pos >= steps().length - 1) { S.pos = 0; S.prevLen = initLen(); }
     var ms = [1600, 1200, 850, 500, 250][+$("speed").value - 1];
     S.timer = setInterval(function () { if (S.pos >= steps().length - 1) { stop(); render(); return; } go(S.pos + 1); }, ms);
     render();
@@ -408,8 +450,9 @@ Finite Automata biasa tidak bisa.</pre>
   $("prev").onclick = function () { stop(); go(S.pos - 1); };
   $("reset").onclick = function () { stop(); go(0); };
   $("play").onclick = play;
-  $("tab-infix").onclick = function () { stop(); S.mode = "infix"; S.pos = 0; S.prevLen = 1; render(); };
-  $("tab-postfix").onclick = function () { stop(); S.mode = "postfix"; S.pos = 0; S.prevLen = 1; render(); };
+  MODES.forEach(function (m) {
+    $("tab-" + m).onclick = function () { stop(); S.mode = m; S.pos = 0; S.prevLen = initLen(); render(); };
+  });
   $("trace").addEventListener("click", function (e) { var tr = e.target.closest("tr"); if (tr) { stop(); go(+tr.dataset.n); } });
   $("speed").oninput = function () { if (S.timer) { stop(); play(); } };
   document.addEventListener("keydown", function (e) {
@@ -420,15 +463,8 @@ Finite Automata biasa tidak bisa.</pre>
   $("examples").addEventListener("click", function (e) {
     if (e.target.classList.contains("chip")) {
       $("expr").value = e.target.textContent; load();
-      if (!S.error) {
-        var ri = S.runs.infix, rp = S.runs.postfix;
-        S.mode = (rp[rp.length - 1].end === "ok" && ri[ri.length - 1].end !== "ok") ? "postfix" : "infix";
-        render();
-      }
     }
   });
   load();
 })();
 </script>
-
-</body></html>
