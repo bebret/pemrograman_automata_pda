@@ -1,27 +1,3 @@
-"""
-PDA (Pushdown Automata) pengenal ekspresi Postfix dan Prefix.
-
-Fitur:
-  1. Proses langkah demi langkah dengan stack digambar bertumpuk (isi huruf asli).
-  2. Setelah proses selesai, program MENGGAMBAR DIAGRAM TRANSISI (state diagram)
-     dan menyimpannya ke file PNG. Transisi yang dilewati oleh ekspresi input
-     disorot warna merah.
-
-Cara pakai:
-    pip install matplotlib
-    python pda_notasi_diagram.py
-
-Perintah di prompt:
-    <ekspresi>   -> proses ekspresi lalu buat diagram dengan jalur tersorot
-    diagram      -> buat diagram polos (tanpa sorotan) untuk laporan
-    (untuk setiap ekspresi juga dibuat jejak_postfix.png dan jejak_prefix.png,
-     yaitu diagram jejak proses yang mengikuti panjang ekspresi)
-    keluar       -> berhenti
-
-Format label transisi:  baca, top / ganti
-    contoh  operand, X / ε   = baca operand, top stack X, ganti dengan kosong (pop)
-"""
-
 import os
 import sys
 import subprocess
