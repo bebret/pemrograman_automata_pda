@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PDA Notasi — Cheat Sheet</title>
+<style>
+  :root{
+    --paper:#f6f4ee;
+    --ink:#191d21;
+    --ink-2:#4c535a;
+    --ink-3:#6d7378;
+    --rule:#dcd6c8;
+    --rule-soft:#e8e3d7;
+    --post:#0e5852;
+    --post-tint:#e2eeea;
+    --pre:#7e3610;
+    --pre-tint:#f4e6db;
+    --serif: Georgia, "Palatino Linotype", Palatino, serif;
+    --sans: "Segoe UI", system-ui, -apple-system, sans-serif;
+    --mono: "Cascadia Mono", "Cascadia Code", Consolas, "Courier New", monospace;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:var(--sans);
+    font-size:16px;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  .sheet{max-width:1240px;margin:0 auto;padding:40px 48px 72px}
+  @media (max-width:900px){ .sheet{padding:28px 20px 56px} }
+
+  /* ---------- masthead ---------- */
+  .masthead{
+    display:grid;
+    grid-template-columns:1fr auto;
+    gap:32px;
+    align-items:end;
+    border-bottom:2px solid var(--ink);
+    padding-bottom:20px;
+  }
+  .crumbs{
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    color:var(--ink-3);
+    margin:0 0 10px;
+  }
+  h1{
+    font-family:var(--serif);
+    font-weight:400;
+    font-size:44px;
+    line-height:1.1;
+    letter-spacing:-.01em;
+    margin:0;
+  }
+  h1 em{font-style:italic;color:var(--post)}
+  .masthead .aside{
+    text-align:right;
+    font-family:var(--mono);
+    font-size:13px;
+    line-height:1.9;
+    color:var(--ink-2);
+  }
+  .masthead .aside b{color:var(--ink);font-weight:600}
+  .masthead .aside .eq{
+    display:inline-block;
+    border-top:1px solid var(--rule);
+    margin-top:6px;
+    padding-top:6px;
+    color:var(--ink);
+  }
+  .masthead .aside .post{color:var(--post);font-weight:700}
+  .masthead .aside .pre{color:var(--pre);font-weight:700}
+
+  /* ---------- nav ---------- */
+  nav{
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px 22px;
+    padding:12px 0 0;
+    border-bottom:1px solid var(--rule);
+    position:sticky;
+    top:0;
+    background:var(--paper);
+    z-index:9;
+  }
+  nav a{
+    font-family:var(--mono);
+    font-size:12px;
+    color:var(--ink-2);
+    text-decoration:none;
+    padding:8px 0;
+    border-bottom:2px solid transparent;
+  }
+  nav a:hover,nav a:focus-visible{color:var(--ink);border-bottom-color:var(--ink)}
+  nav .spacer{flex:1}
+  nav button{
+    font-family:var(--mono);
+    font-size:12px;
+    color:var(--ink-2);
+    background:none;
+    border:1px solid var(--rule);
+    border-radius:3px;
+    padding:6px 12px;
+    cursor:pointer;
+    margin:2px 0 6px;
+  }
+  nav button:hover{color:var(--ink);border-color:var(--ink-2)}
+  nav button[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+
+  /* ---------- sections ---------- */
+  section{padding-top:44px}
+  .head{
+    display:flex;
+    align-items:baseline;
+    gap:14px;
+    border-bottom:1px solid var(--ink);
+    padding-bottom:8px;
+  }
+  h2{
+    font-family:var(--serif);
+    font-weight:400;
+    font-size:27px;
+    margin:0;
+    letter-spacing:-.01em;
+  }
+  .head .expr{
+    font-family:var(--mono);
+    font-size:15px;
+    font-weight:700;
+    margin-left:auto;
+  }
+  .head.post .expr{color:var(--post)}
+  .head.pre .expr{color:var(--pre)}
+  .lede{
+    margin:14px 0 0;
+    max-width:74ch;
+    color:var(--ink-2);
+    font-size:15.5px;
+  }
+  .lede strong{color:var(--ink);font-weight:600}
+  .lede code{
+    font-family:var(--mono);
+    font-size:.92em;
+    background:var(--rule-soft);
+    padding:1px 5px;
+    border-radius:2px;
+    color:var(--ink);
+  }
+
+  /* ---------- trace table ---------- */
+  table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:20px;
+    font-size:14px;
+  }
+  thead th{
+    font-family:var(--mono);
+    font-size:10.5px;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    color:var(--ink-3);
+    text-align:left;
+    font-weight:600;
+    padding:0 10px 8px;
+    border-bottom:1px solid var(--ink-2);
+    vertical-align:bottom;
+  }
+  tbody td{
+    padding:9px 10px;
+    border-bottom:1px solid var(--rule-soft);
+    vertical-align:middle;
+  }
+  tbody tr.key td{background:var(--post-tint)}
+  tbody tr.key-pre td{background:var(--pre-tint)}
+  .col-no{width:52px;font-family:var(--mono);color:var(--ink-3)}
+  .col-read{width:62px}
+  .col-read kbd{
+    font-family:var(--mono);
+    font-size:15px;
+    font-weight:700;
+    color:var(--ink);
+    background:none;
+    border:0;
+    padding:0;
+  }
+  .col-line{width:120px;font-family:var(--mono);font-size:12px;color:var(--ink-2)}
+  .col-act{color:var(--ink-2)}
+  .col-act b{color:var(--ink);font-weight:600}
+  .col-stack{width:118px}
+  .stack{display:flex;flex-direction:column;gap:2px;font-family:var(--mono);font-size:11.5px}
+  .stack span{
+    border:1px solid #b9b2a2;
+    border-radius:2px;
+    padding:1px 6px;
+    text-align:center;
+    color:var(--ink-2);
+    background:#fff;
+  }
+  .stack span.top{
+    border-color:var(--ink);
+    color:var(--ink);
+    font-weight:700;
+  }
+  .stack span.base{background:var(--rule-soft);color:var(--ink-3)}
+  tr.verdict td{
+    background:none;
+    border-bottom:2px solid var(--ink);
+    font-family:var(--mono);
+    font-size:12.5px;
+    color:var(--ink);
+    padding:11px 10px;
+  }
+  tr.verdict .ok{font-weight:700;letter-spacing:.06em}
+
+  /* ---------- rules ---------- */
+  .rules{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:0 48px;
+    margin-top:22px;
+  }
+  @media (max-width:820px){ .rules{grid-template-columns:1fr;gap:0} }
+  .rules article{display:block;padding:0}
+  .rules h3{
+    font-family:var(--mono);
+    font-size:12px;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    margin:0 0 10px;
+    padding-bottom:6px;
+    border-bottom:1px solid currentColor;
+  }
+  .rules .post h3{color:var(--post)}
+  .rules .pre h3{color:var(--pre)}
+  ol.rulelist{margin:0;padding:0;list-style:none}
+  ol.rulelist li{
+    display:grid;
+    grid-template-columns:auto 1fr auto;
+    gap:10px;
+    align-items:baseline;
+    padding:9px 0;
+    border-bottom:1px solid var(--rule-soft);
+    font-size:14.5px;
+  }
+  ol.rulelist li .n{
+    font-family:var(--mono);
+    font-size:12px;
+    color:var(--ink-3);
+  }
+  ol.rulelist li .l{
+    font-family:var(--mono);
+    font-size:11.5px;
+    color:var(--ink-3);
+  }
+  ol.rulelist li code{
+    font-family:var(--mono);
+    font-size:.9em;
+    color:var(--ink);
+  }
+
+  /* ---------- contrast strip ---------- */
+  .contrast{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:0 48px;
+    margin-top:18px;
+  }
+  @media (max-width:820px){ .contrast{grid-template-columns:1fr} }
+  .contrast .row{
+    display:grid;
+    grid-template-columns:auto 1fr;
+    gap:14px;
+    padding:12px 0;
+    border-bottom:1px solid var(--rule-soft);
+    font-size:14.5px;
+  }
+  .contrast .tag{
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    padding-top:2px;
+    white-space:nowrap;
+  }
+  .contrast .rej{color:var(--pre);font-weight:700}
+  .contrast p{margin:0;color:var(--ink-2)}
+  .contrast code{
+    font-family:var(--mono);
+    font-size:.9em;
+    color:var(--ink);
+  }
+
+  /* ---------- qa ---------- */
+  dl{display:grid;grid-template-columns:1fr 1fr;gap:0 48px;margin:20px 0 0}
+  @media (max-width:820px){ dl{grid-template-columns:1fr} }
+  dl div{
+    padding:12px 0;
+    border-bottom:1px solid var(--rule-soft);
+  }
+  dt{
+    font-family:var(--mono);
+    font-size:13px;
+    color:var(--ink);
+    font-weight:600;
+    margin-bottom:4px;
+  }
+  dd{margin:0;font-size:14px;color:var(--ink-2);line-height:1.55}
+  dd code{font-family:var(--mono);font-size:.9em;color:var(--ink)}
+
+  /* ---------- footer ---------- */
+  footer{
+    margin-top:56px;
+    border-top:2px solid var(--ink);
+    padding-top:12px;
+    display:flex;
+    justify-content:space-between;
+    gap:20px;
+    flex-wrap:wrap;
+    font-family:var(--mono);
+    font-size:11.5px;
+    color:var(--ink-3);
+  }
+
+  /* ---------- presenter mode ---------- */
+  .present-bar{display:none}
+  body.present .present-bar{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    position:fixed;
+    bottom:20px;
+    left:50%;
+    transform:translateX(-50%);
+    background:var(--ink);
+    color:var(--paper);
+    font-family:var(--mono);
+    font-size:12px;
+    padding:8px 14px;
+    border-radius:4px;
+    z-index:20;
+    box-shadow:0 2px 0 rgba(0,0,0,.12);
+  }
+  body.present .present-bar button{
+    font-family:var(--mono);
+    font-size:12px;
+    background:none;
+    border:1px solid rgba(255,255,255,.4);
+    color:var(--paper);
+    border-radius:3px;
+    padding:4px 10px;
+    cursor:pointer;
+  }
+  body.present .present-bar button:hover{border-color:var(--paper)}
+  body.present tbody tr{opacity:0;transition:opacity .18s ease-out}
+  body.present tbody tr.revealed{opacity:1}
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto}
+    body.present tbody tr{transition:none}
+  }
+
+  /* ---------- print ---------- */
+  @media print{
+    body{background:#fff;font-size:11px}
+    .sheet{max-width:none;padding:0}
+    nav,.present-bar{display:none!important}
+    section{padding-top:22px;break-inside:avoid}
+    h1{font-size:30px}
+    h2{font-size:20px}
+    table{font-size:10.5px}
+    tbody td{padding:5px 8px}
+    .stack{font-size:9.5px}
+    footer{margin-top:24px}
+  }
+</style>
+</head>
+<body>
+<div class="sheet">
+
+  <header class="masthead">
+    <div>
+      <p class="crumbs">pushdown automata · pengean notasi</p>
+      <h1>Satu ekspresi, <em>dua automata</em></h1>
+    </div>
+    <div class="aside">
+      input yang diuji<br>
+      <b>ab+c*</b> &nbsp;dan&nbsp; <b>*+abc</b>
+      <span class="eq">ab+c* &nbsp;≡&nbsp; *+abc &nbsp;≡&nbsp; (<b class="post">a</b>+<b class="post">b</b>)*<b class="post">c</b></span>
+    </div>
+  </header>
+
+  <nav>
+    <a href="#postfix">1 · postfix</a>
+    <a href="#prefix">2 · prefix</a>
+    <a href="#inti">3 · inti kode</a>
+    <a href="#tolak">4 · penolakan</a>
+    <a href="#tanya">5 · tanya-jawab</a>
+    <span class="spacer"></span>
+    <button id="presentBtn" type="button" aria-pressed="false">Mode presentasi</button>
+  </nav>
+
+  <!-- ============ 1 POSTFIX ============ -->
+  <section id="postfix">
+    <div class="head post">
+      <h2>1. Postfix &nbsp;<span style="font-family:var(--mono);font-size:14px;color:var(--ink-3)">ab+c*</span></h2>
+      <span class="expr">→ DITERIMA</span>
+    </div>
+    <p class="lede">
+      Stack menyimpan <strong>nilai</strong>. Operand <code>push</code> satu nilai. Operator
+      <code>pop</code> dua nilai lalu <code>push</code> hasil gabungannya. Syarat akhir:
+      sisa <strong>tepat satu</strong> nilai di atas <code>Z0</code>.
+    </p>
+
+    <table>
+      <thead>
+        <tr>
+          <th class="col-no">langkah</th>
+          <th class="col-read">baca</th>
+          <th class="col-line">baris kode</th>
+          <th class="col-act">aksi</th>
+          <th class="col-stack">stack (top di atas)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="step">
+          <td class="col-no">0</td>
+          <td class="col-read"><kbd>–</kbd></td>
+          <td class="col-line">94</td>
+          <td class="col-act">inisialisasi <b>stack = [Z0]</b></td>
+          <td class="col-stack"><div class="stack"><span class="top base">Z0</span></div></td>
+        </tr>
+        <tr class="step">
+          <td class="col-no">1</td>
+          <td class="col-read"><kbd>a</kbd></td>
+          <td class="col-line">98 · 102–104</td>
+          <td class="col-act">jenis = operand → <b>push 'a'</b></td>
+          <td class="col-stack"><div class="stack"><span class="top">a</span><span class="base">Z0</span></div></td>
+        </tr>
+        <tr class="step">
+          <td class="col-no">2</td>
+          <td class="col-read"><kbd>b</kbd></td>
+          <td class="col-line">102–104</td>
+          <td class="col-act">jenis = operand → <b>push 'b'</b></td>
+          <td class="col-stack"><div class="stack"><span class="top">b</span><span>a</span><span class="base">Z0</span></div></td>
+        </tr>
+        <tr class="step key">
+          <td class="col-no">3</td>
+          <td class="col-read"><kbd>+</kbd></td>
+          <td class="col-line">107 · 110 · 115–118</td>
+          <td class="col-act"><b>n_isi ≥ 2</b> lolos → pop b,a; push (a+b)</td>
+          <td class="col-stack"><div class="stack"><span class="top">(a+b)</span><span class="base">Z0</span></div></td>
+        </tr>
+        <tr class="step">
+          <td class="col-no">4</td>
+          <td class="col-read"><kbd>c</kbd></td>
+          <td class="col-line">102–104</td>
+          <td class="col-act">jenis = operand → <b>push 'c'</b></td>
+          <td class="col-stack"><div class="stack"><span class="top">c</span><span>(a+b)</span><span class="base">Z0</span></div></td>
+        </tr>
+        <tr class="step key">
+          <td class="col-no">5</td>
+          <td class="col-read"><kbd>*</kbd></td>
+          <td class="col-line">110 · 115–118</td>
+          <td class="col-act">pop c,(a+b); <b>push ((a+b)*c)</b></td>
+          <td class="col-stack"><div class="stack"><span class="top">((a+b)*c)</span><span class="base">Z0</span></div></td>
+        </tr>
+        <tr class="step key">
+          <td class="col-no">6</td>
+          <td class="col-read"><kbd>habis</kbd></td>
+          <td class="col-line">124 · 127 · 132</td>
+          <td class="col-act"><b>sisa == 1</b> → pop hasil, state <b>q2</b></td>
+          <td class="col-stack"><div class="stack"><span class="top base">Z0</span></div></td>
+        </tr>
+        <tr class="step">
+          <td class="col-no">7</td>
+          <td class="col-read"><kbd>–</kbd></td>
+          <td class="col-line">134–135</td>
+          <td class="col-act">stack = [Z0] → state <b>qf</b></td>
+          <td class="col-stack"><div class="stack"><span class="top base">Z0</span></div></td>
+        </tr>
+        <tr class="verdict">
+          <td colspan="5"><span class="ok">DITERIMA</span> &nbsp;·&nbsp; baris 136 <span style="color:var(--ink-3)">return hasil(True)</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ============ 2 PREFIX ============ -->
+  <section id="prefix">
+    <div class="head pre">
+      <h2>2. Prefix &nbsp;<span style="font-family:var(--mono);font-size:14px;color:var(--ink-3)">*+abc</span></h2>
+      <span class="expr">→ DITERIMA</span>
+    </div>
+    <p class="lede">
+      Stack menyimpan <strong>slot yang masih dibutuhkan</strong> (<code>?nama</code>). Operand
+      <em>memakan</em> satu slot. Operator memakan satu slot lalu <strong>menambah dua</strong>.
+      Syarat akhir: slot sisa <strong>tepat nol</strong>, stack kembali <code>[Z0]</code>.
+    </p>
+
+    <table>
+      <thead>
+        <tr>
+          <th class="col-no">langkah</th>
+          <th class="col-read">baca</th>
+          <th class="col-line">baris kode</th>
+          <th class="col-act">aksi</th>
+          <th class="col-stack">stack (top di atas)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="step">
+          <td class="col-no">0</td>
+          <td class="col-read"><kbd>–</kbd></td>
+          <td class="col-line">142</td>
+          <td class="col-act">inisialisasi <b>stack = [Z0]</b></td>
+          <td class="col-stack"><div class="stack"><span class="top base">Z0</span></div></td>
+        </tr>
+        <tr class="step">
+          <td class="col-no">1</td>
+          <td class="col-read"><kbd>ε</kbd></td>
+          <td class="col-line">144</td>
+          <td class="col-act">push <b>?hasil</b> → butuh 1 operand</td>
+          <td class="col-stack"><div class="stack"><span class="top">?hasil</span><span class="base">Z0</span></div></td>
+        </tr>
+        <tr class="step key-pre">
+          <td class="col-no">2</td>
+          <td class="col-read"><kbd>*</kbd></td>
+          <td class="col-line">149 · 157 · 164–165</td>
+          <td class="col-act">pop ?hasil → <b>push ?* , ?*</b></td>
+          <td class="col-stack"><div class="stack"><span class="top">?*</span><span>?*</span><span class="base">Z0</span></div></td>
+        </tr>
+        <tr class="step key-pre">
+          <td class="col-no">3</td>
+          <td class="col-read"><kbd>+</kbd></td>
+          <td class="col-line">157 · 164–165</td>
+          <td class="col-act">pop ?* → <b>push ?+ , ?+</b></td>
+          <td class="col-stack"><div class="stack"><span class="top">?+</span><span>?+</span><span>?*</span><span class="base">Z0</span></div></td>
+        </tr>
+        <tr class="step">
+          <td class="col-no">4</td>
+          <td class="col-read"><kbd>a</kbd></td>
+          <td class="col-line">157 · 158–161</td>
+          <td class="col-act">operand 'a' mengisi slot ?+ → <b>pop</b>, tanpa push</td>
+          <td class="col-stack"><div class="stack"><span class="top">?+</span><span>?*</span><span class="base">Z0</span></div></td>
+        </tr>
+        <tr class="step">
+          <td class="col-no">5</td>
+          <td class="col-read"><kbd>b</kbd></td>
+          <td class="col-line">157 · 158–161</td>
+          <td class="col-act">operand 'b' mengisi slot ?+ → <b>pop</b></td>
+          <td class="col-stack"><div class="stack"><span class="top">?*</span><span class="base">Z0</span></div></td>
+        </tr>
+        <tr class="step">
+          <td class="col-no">6</td>
+          <td class="col-read"><kbd>c</kbd></td>
+          <td class="col-line">157 · 158–161</td>
+          <td class="col-act">operand 'c' mengisi slot ?* → semua terisi</td>
+          <td class="col-stack"><div class="stack"><span class="top base">Z0</span></div></td>
+        </tr>
+        <tr class="step key-pre">
+          <td class="col-no">7</td>
+          <td class="col-read"><kbd>habis</kbd></td>
+          <td class="col-line">171 · 176–177</td>
+          <td class="col-act"><b>stack == [Z0]</b> → state <b>qf</b></td>
+          <td class="col-stack"><div class="stack"><span class="top base">Z0</span></div></td>
+        </tr>
+        <tr class="verdict">
+          <td colspan="5"><span class="ok" style="color:var(--pre)">DITERIMA</span> &nbsp;·&nbsp; baris 178 <span style="color:var(--ink-3)">return hasil(True)</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ============ 3 INTI ============ -->
+  <section id="inti">
+    <div class="head">
+      <h2>3. Inti pengecekannya</h2>
+      <span class="expr" style="color:var(--ink-3)">6 aturan</span>
+    </div>
+    <p class="lede">
+      Sisanya hanya cetak layar, <code>jejak.append</code> untuk sorotan merah di PNG, dan state
+      <code>q0/q1/q2/qf</code> yang kosmetik. Yang memutuskan terima atau tolak hanya ini.
+    </p>
+
+    <div class="rules">
+      <article class="post">
+        <h3>postfix — menghitung nilai</h3>
+        <ol class="rulelist">
+          <li><span class="n">1</span><span>Operand → <code>stack.append(c)</code></span><span class="l">104</span></li>
+          <li><span class="n">2</span><span>Operator wajib punya ≥ 2 nilai</span><span class="l">110</span></li>
+          <li><span class="n">3</span><span>Akhir: sisa tepat 1 nilai, lalu pop</span><span class="l">127 · 132</span></li>
+        </ol>
+      </article>
+      <article class="pre">
+        <h3>prefix — menghitung slot</h3>
+        <ol class="rulelist">
+          <li><span class="n">1</span><span>Operand memakan 1 slot (pop, tanpa push)</span><span class="l">157</span></li>
+          <li><span class="n">2</span><span>Operator memakan 1, menambah 2 slot</span><span class="l">164–165</span></li>
+          <li><span class="n">3</span><span>Akhir: slot sisa tepat 0 → <code>[Z0]</code></span><span class="l">171</span></li>
+        </ol>
+      </article>
+    </div>
+
+    <div class="rules" style="margin-top:26px">
+      <article>
+        <h3 style="color:var(--ink-2)">klasifikasi simbol</h3>
+        <ol class="rulelist">
+          <li><span class="n">·</span><span><code>OPERAND</code> = a–z, 0–9</span><span class="l">35</span></li>
+          <li><span class="n">·</span><span><code>OPERATOR</code> = + − * /</span><span class="l">36</span></li>
+          <li><span class="n">·</span><span>Selain itu → <code>None</code> → langsung tolak</span><span class="l">47 · 99 · 154</span></li>
+        </ol>
+      </article>
+      <article>
+        <h3 style="color:var(--ink-2)">penggabung di main</h3>
+        <ol class="rulelist">
+          <li><span class="n">·</span><span>Dua automata selalu dijalankan, tidak dipilih</span><span class="l">492 · 494</span></li>
+          <li><span class="n">·</span><span><code>post and pre</code> → valid keduanya (1 operand)</span><span class="l">500</span></li>
+          <li><span class="n">·</span><span>sisanya <code>elif</code> → salah satu / bukan keduanya</span><span class="l">502–507</span></li>
+        </ol>
+      </article>
+    </div>
+  </section>
+
+  <!-- ============ 4 TOLAK ============ -->
+  <section id="tolak">
+    <div class="head">
+      <h2>4. Pasangan yang ditolak</h2>
+      <span class="expr" style="color:var(--pre)">bukti aturannya beda</span>
+    </div>
+    <p class="lede">
+      Ekspresi yang sama, diuji oleh automata yang salah, langsung berhenti. Inilah bukti bahwa
+      kedua PDA memang memakai aturan berbeda, bukan satu aturan dengan dua nama.
+    </p>
+    <div class="contrast">
+      <div class="row">
+        <span class="tag rej">postfix</span>
+        <p><code>*+abc</code> → berhenti di langkah 2, baris <code>110</code>: operator <code>*</code> di awal, stack masih <code>[Z0]</code>, <code>n_isi &lt; 2</code> → <span class="rej">DITOLAK</span>.</p>
+      </div>
+      <div class="row">
+        <span class="tag rej">prefix</span>
+        <p><code>ab+c*</code> → berhenti di langkah 3, baris <code>149</code>: <code>a</code> mengisi slot <code>?hasil</code>, lalu <code>b</code> datang saat <code>stack[-1] == Z0</code> → <span class="rej">DITOLAK</span>.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 5 QA ============ -->
+  <section id="tanya">
+    <div class="head">
+      <h2>5. Antisipasi pertanyaan</h2>
+      <span class="expr" style="color:var(--ink-3)">siap ditanya</span>
+    </div>
+    <dl>
+      <div>
+        <dt>Kenapa ada Z0?</dt>
+        <dd>Penanda dasar stack. <code>pop</code> jadi tidak pernah dari stack kosong, dan kondisi akhir bisa dibandingkan langsung dengan <code>[Z0]</code> di baris 127 dan 171.</dd>
+      </div>
+      <div>
+        <dt>Kenapa prefix menambah 2 slot?</dt>
+        <dd>Operator butuh dua operand. Slot miliknya digantikan operator (baris 157), lalu dua slot anak dipasang di atasnya (164–165). Itu sebabnya <code>+</code> di langkah 3 mengambil <code>a</code> dan <code>b</code>.</dd>
+      </div>
+      <div>
+        <dt>Kenapa <code>main</code> memanggil dua-duanya?</dt>
+        <dd>Tidak ada deteksi "pilih salah satu". Baris 492 dan 494 menghasilkan dua boolean, lalu 500–507 menyimpulkan kombinasinya.</dd>
+      </div>
+      <div>
+        <dt>Simbol aneh, misal <code>(</code>?</dt>
+        <dd><code>jenis()</code> (42–47) mengembalikan <code>None</code> → langsung DITOLAK di baris 99 atau 154, tanpa menyentuh stack.</dd>
+      </div>
+      <div>
+        <dt>Spasi dan angka?</dt>
+        <dd>Baris 92 dan 140 membuang spasi. Pengecekan per karakter, jadi <code>12</code> dibaca dua operand, bukan angka duabelas.</dd>
+      </div>
+      <div>
+        <dt>Kalau input kosong?</dt>
+        <dd>Quirk: postfix menolak (<code>sisa == 0</code>, baris 127), tapi prefix menerima (<code>stack == [Z0]</code>, baris 171).</dd>
+      </div>
+    </dl>
+  </section>
+
+  <footer>
+    <span>pda_notasi_diagram (1).py &nbsp;·&nbsp; nomor = nomor baris</span>
+    <span>stack ditulis top di atas &nbsp;·&nbsp; ε = tanpa baca</span>
+  </footer>
+
+</div>
+
+<div class="present-bar" role="group" aria-label="Kontrol presentasi">
+  <span id="presentLabel">0 / 0</span>
+  <button id="prevBtn" type="button">← sebelumnya</button>
+  <button id="nextBtn" type="button">berikutnya →</button>
+</div>
+
+<script>
+(function () {
+  var rows = Array.prototype.slice.call(document.querySelectorAll('tbody tr.step'));
+  var bar = document.querySelector('.present-bar');
+  var label = document.getElementById('presentLabel');
+  var btn = document.getElementById('presentBtn');
+  var prev = document.getElementById('prevBtn');
+  var next = document.getElementById('nextBtn');
+  var shown = 0;
+
+  function paint() {
+    rows.forEach(function (r, i) { r.classList.toggle('revealed', i < shown); });
+    label.textContent = shown + ' / ' + rows.length;
+  }
+
+  function setPresent(on) {
+    document.body.classList.toggle('present', on);
+    btn.setAttribute('aria-pressed', String(on));
+    if (on) {
+      shown = Math.min(shown, rows.length);
+      paint();
+      bar.style.display = 'flex';
+    } else {
+      bar.style.display = '';
+      document.body.classList.remove('present');
+    }
+  }
+
+  function step(delta) {
+    shown = Math.max(0, Math.min(rows.length, shown + delta));
+    paint();
+  }
+
+  btn.addEventListener('click', function () {
+    setPresent(!document.body.classList.contains('present'));
+  });
+  next.addEventListener('click', function () { step(1); });
+  prev.addEventListener('click', function () { step(-1); });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'p' || e.key === 'P') {
+      setPresent(!document.body.classList.contains('present'));
+      return;
+    }
+    if (!document.body.classList.contains('present')) return;
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); step(1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
+  });
+})();
+</script>
+</body>
+</html>
