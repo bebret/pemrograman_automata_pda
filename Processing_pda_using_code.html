@@ -432,61 +432,61 @@
         <tr class="step">
           <td class="col-no">0</td>
           <td class="col-read"><kbd>–</kbd></td>
-          <td class="col-line">94</td>
+          <td class="col-line">70</td>
           <td class="col-act">inisialisasi <b>stack = [Z0]</b></td>
           <td class="col-stack"><div class="stack"><span class="top base">Z0</span></div></td>
         </tr>
         <tr class="step">
           <td class="col-no">1</td>
           <td class="col-read"><kbd>a</kbd></td>
-          <td class="col-line">98 · 102–104</td>
+          <td class="col-line">74 · 78–80</td>
           <td class="col-act">jenis = operand → <b>push 'a'</b></td>
           <td class="col-stack"><div class="stack"><span class="top">a</span><span class="base">Z0</span></div></td>
         </tr>
         <tr class="step">
           <td class="col-no">2</td>
           <td class="col-read"><kbd>b</kbd></td>
-          <td class="col-line">102–104</td>
+          <td class="col-line">78–80</td>
           <td class="col-act">jenis = operand → <b>push 'b'</b></td>
           <td class="col-stack"><div class="stack"><span class="top">b</span><span>a</span><span class="base">Z0</span></div></td>
         </tr>
         <tr class="step key">
           <td class="col-no">3</td>
           <td class="col-read"><kbd>+</kbd></td>
-          <td class="col-line">107 · 110 · 115–118</td>
+          <td class="col-line">83 · 86 · 91–94</td>
           <td class="col-act"><b>n_isi ≥ 2</b> lolos → pop b,a; push (a+b)</td>
           <td class="col-stack"><div class="stack"><span class="top">(a+b)</span><span class="base">Z0</span></div></td>
         </tr>
         <tr class="step">
           <td class="col-no">4</td>
           <td class="col-read"><kbd>c</kbd></td>
-          <td class="col-line">102–104</td>
+          <td class="col-line">78–80</td>
           <td class="col-act">jenis = operand → <b>push 'c'</b></td>
           <td class="col-stack"><div class="stack"><span class="top">c</span><span>(a+b)</span><span class="base">Z0</span></div></td>
         </tr>
         <tr class="step key">
           <td class="col-no">5</td>
           <td class="col-read"><kbd>*</kbd></td>
-          <td class="col-line">110 · 115–118</td>
+          <td class="col-line">86 · 91–94</td>
           <td class="col-act">pop c,(a+b); <b>push ((a+b)*c)</b></td>
           <td class="col-stack"><div class="stack"><span class="top">((a+b)*c)</span><span class="base">Z0</span></div></td>
         </tr>
         <tr class="step key">
           <td class="col-no">6</td>
           <td class="col-read"><kbd>habis</kbd></td>
-          <td class="col-line">124 · 127 · 132</td>
+          <td class="col-line">100 · 103 · 108</td>
           <td class="col-act"><b>sisa == 1</b> → pop hasil, state <b>q2</b></td>
           <td class="col-stack"><div class="stack"><span class="top base">Z0</span></div></td>
         </tr>
         <tr class="step">
           <td class="col-no">7</td>
           <td class="col-read"><kbd>–</kbd></td>
-          <td class="col-line">134–135</td>
+          <td class="col-line">110–111</td>
           <td class="col-act">stack = [Z0] → state <b>qf</b></td>
           <td class="col-stack"><div class="stack"><span class="top base">Z0</span></div></td>
         </tr>
         <tr class="verdict">
-          <td colspan="5"><span class="ok">DITERIMA</span> &nbsp;·&nbsp; baris 136 <span style="color:var(--ink-3)">return hasil(True)</span></td>
+          <td colspan="5"><span class="ok">DITERIMA</span> &nbsp;·&nbsp; baris 112 <span style="color:var(--ink-3)">return hasil(True)</span></td>
         </tr>
       </tbody>
     </table>
@@ -518,61 +518,61 @@
         <tr class="step">
           <td class="col-no">0</td>
           <td class="col-read"><kbd>–</kbd></td>
-          <td class="col-line">142</td>
+          <td class="col-line">118</td>
           <td class="col-act">inisialisasi <b>stack = [Z0]</b></td>
           <td class="col-stack"><div class="stack"><span class="top base">Z0</span></div></td>
         </tr>
         <tr class="step">
           <td class="col-no">1</td>
           <td class="col-read"><kbd>ε</kbd></td>
-          <td class="col-line">144</td>
+          <td class="col-line">120</td>
           <td class="col-act">push <b>?hasil</b> → butuh 1 operand</td>
           <td class="col-stack"><div class="stack"><span class="top">?hasil</span><span class="base">Z0</span></div></td>
         </tr>
         <tr class="step key-pre">
           <td class="col-no">2</td>
           <td class="col-read"><kbd>*</kbd></td>
-          <td class="col-line">149 · 157 · 164–165</td>
+          <td class="col-line">125 · 133 · 140–141</td>
           <td class="col-act">pop ?hasil → <b>push ?* , ?*</b></td>
           <td class="col-stack"><div class="stack"><span class="top">?*</span><span>?*</span><span class="base">Z0</span></div></td>
         </tr>
         <tr class="step key-pre">
           <td class="col-no">3</td>
           <td class="col-read"><kbd>+</kbd></td>
-          <td class="col-line">157 · 164–165</td>
+          <td class="col-line">133 · 140–141</td>
           <td class="col-act">pop ?* → <b>push ?+ , ?+</b></td>
           <td class="col-stack"><div class="stack"><span class="top">?+</span><span>?+</span><span>?*</span><span class="base">Z0</span></div></td>
         </tr>
         <tr class="step">
           <td class="col-no">4</td>
           <td class="col-read"><kbd>a</kbd></td>
-          <td class="col-line">157 · 158–161</td>
+          <td class="col-line">133 · 134–137</td>
           <td class="col-act">operand 'a' mengisi slot ?+ → <b>pop</b>, tanpa push</td>
           <td class="col-stack"><div class="stack"><span class="top">?+</span><span>?*</span><span class="base">Z0</span></div></td>
         </tr>
         <tr class="step">
           <td class="col-no">5</td>
           <td class="col-read"><kbd>b</kbd></td>
-          <td class="col-line">157 · 158–161</td>
+          <td class="col-line">133 · 134–137</td>
           <td class="col-act">operand 'b' mengisi slot ?+ → <b>pop</b></td>
           <td class="col-stack"><div class="stack"><span class="top">?*</span><span class="base">Z0</span></div></td>
         </tr>
         <tr class="step">
           <td class="col-no">6</td>
           <td class="col-read"><kbd>c</kbd></td>
-          <td class="col-line">157 · 158–161</td>
+          <td class="col-line">133 · 134–137</td>
           <td class="col-act">operand 'c' mengisi slot ?* → semua terisi</td>
           <td class="col-stack"><div class="stack"><span class="top base">Z0</span></div></td>
         </tr>
         <tr class="step key-pre">
           <td class="col-no">7</td>
           <td class="col-read"><kbd>habis</kbd></td>
-          <td class="col-line">171 · 176–177</td>
+          <td class="col-line">147 · 152–153</td>
           <td class="col-act"><b>stack == [Z0]</b> → state <b>qf</b></td>
           <td class="col-stack"><div class="stack"><span class="top base">Z0</span></div></td>
         </tr>
         <tr class="verdict">
-          <td colspan="5"><span class="ok" style="color:var(--pre)">DITERIMA</span> &nbsp;·&nbsp; baris 178 <span style="color:var(--ink-3)">return hasil(True)</span></td>
+          <td colspan="5"><span class="ok" style="color:var(--pre)">DITERIMA</span> &nbsp;·&nbsp; baris 154 <span style="color:var(--ink-3)">return hasil(True)</span></td>
         </tr>
       </tbody>
     </table>
@@ -593,17 +593,17 @@
       <article class="post">
         <h3>postfix — menghitung nilai</h3>
         <ol class="rulelist">
-          <li><span class="n">1</span><span>Operand → <code>stack.append(c)</code></span><span class="l">104</span></li>
-          <li><span class="n">2</span><span>Operator wajib punya ≥ 2 nilai</span><span class="l">110</span></li>
-          <li><span class="n">3</span><span>Akhir: sisa tepat 1 nilai, lalu pop</span><span class="l">127 · 132</span></li>
+          <li><span class="n">1</span><span>Operand → <code>stack.append(c)</code></span><span class="l">80</span></li>
+          <li><span class="n">2</span><span>Operator wajib punya ≥ 2 nilai</span><span class="l">86</span></li>
+          <li><span class="n">3</span><span>Akhir: sisa tepat 1 nilai, lalu pop</span><span class="l">103 · 108</span></li>
         </ol>
       </article>
       <article class="pre">
         <h3>prefix — menghitung slot</h3>
         <ol class="rulelist">
-          <li><span class="n">1</span><span>Operand memakan 1 slot (pop, tanpa push)</span><span class="l">157</span></li>
-          <li><span class="n">2</span><span>Operator memakan 1, menambah 2 slot</span><span class="l">164–165</span></li>
-          <li><span class="n">3</span><span>Akhir: slot sisa tepat 0 → <code>[Z0]</code></span><span class="l">171</span></li>
+          <li><span class="n">1</span><span>Operand memakan 1 slot (pop, tanpa push)</span><span class="l">133</span></li>
+          <li><span class="n">2</span><span>Operator memakan 1, menambah 2 slot</span><span class="l">140–141</span></li>
+          <li><span class="n">3</span><span>Akhir: slot sisa tepat 0 → <code>[Z0]</code></span><span class="l">147</span></li>
         </ol>
       </article>
     </div>
@@ -612,17 +612,17 @@
       <article>
         <h3 style="color:var(--ink-2)">klasifikasi simbol</h3>
         <ol class="rulelist">
-          <li><span class="n">·</span><span><code>OPERAND</code> = a–z, 0–9</span><span class="l">35</span></li>
-          <li><span class="n">·</span><span><code>OPERATOR</code> = + − * /</span><span class="l">36</span></li>
-          <li><span class="n">·</span><span>Selain itu → <code>None</code> → langsung tolak</span><span class="l">47 · 99 · 154</span></li>
+          <li><span class="n">·</span><span><code>OPERAND</code> = a–z, 0–9</span><span class="l">11</span></li>
+          <li><span class="n">·</span><span><code>OPERATOR</code> = + − * /</span><span class="l">12</span></li>
+          <li><span class="n">·</span><span>Selain itu → <code>None</code> → langsung tolak</span><span class="l">23 · 75 · 130</span></li>
         </ol>
       </article>
       <article>
         <h3 style="color:var(--ink-2)">penggabung di main</h3>
         <ol class="rulelist">
-          <li><span class="n">·</span><span>Dua automata selalu dijalankan, tidak dipilih</span><span class="l">492 · 494</span></li>
-          <li><span class="n">·</span><span><code>post and pre</code> → valid keduanya (1 operand)</span><span class="l">500</span></li>
-          <li><span class="n">·</span><span>sisanya <code>elif</code> → salah satu / bukan keduanya</span><span class="l">502–507</span></li>
+          <li><span class="n">·</span><span>Dua automata selalu dijalankan, tidak dipilih</span><span class="l">468 · 470</span></li>
+          <li><span class="n">·</span><span><code>post and pre</code> → valid keduanya (1 operand)</span><span class="l">476</span></li>
+          <li><span class="n">·</span><span>sisanya <code>elif</code> → salah satu / bukan keduanya</span><span class="l">478–483</span></li>
         </ol>
       </article>
     </div>
@@ -641,11 +641,11 @@
     <div class="contrast">
       <div class="row">
         <span class="tag rej">postfix</span>
-        <p><code>*+abc</code> → berhenti di langkah 2, baris <code>110</code>: operator <code>*</code> di awal, stack masih <code>[Z0]</code>, <code>n_isi &lt; 2</code> → <span class="rej">DITOLAK</span>.</p>
+        <p><code>*+abc</code> → berhenti di langkah 2, baris <code>86</code>: operator <code>*</code> di awal, stack masih <code>[Z0]</code>, <code>n_isi &lt; 2</code> → <span class="rej">DITOLAK</span>.</p>
       </div>
       <div class="row">
         <span class="tag rej">prefix</span>
-        <p><code>ab+c*</code> → berhenti di langkah 3, baris <code>149</code>: <code>a</code> mengisi slot <code>?hasil</code>, lalu <code>b</code> datang saat <code>stack[-1] == Z0</code> → <span class="rej">DITOLAK</span>.</p>
+        <p><code>ab+c*</code> → berhenti di langkah 3, baris <code>125</code>: <code>a</code> mengisi slot <code>?hasil</code>, lalu <code>b</code> datang saat <code>stack[-1] == Z0</code> → <span class="rej">DITOLAK</span>.</p>
       </div>
     </div>
   </section>
@@ -659,27 +659,27 @@
     <dl>
       <div>
         <dt>Kenapa ada Z0?</dt>
-        <dd>Penanda dasar stack. <code>pop</code> jadi tidak pernah dari stack kosong, dan kondisi akhir bisa dibandingkan langsung dengan <code>[Z0]</code> di baris 127 dan 171.</dd>
+        <dd>Penanda dasar stack. <code>pop</code> jadi tidak pernah dari stack kosong, dan kondisi akhir bisa dibandingkan langsung dengan <code>[Z0]</code> di baris 103 dan 147.</dd>
       </div>
       <div>
         <dt>Kenapa prefix menambah 2 slot?</dt>
-        <dd>Operator butuh dua operand. Slot miliknya digantikan operator (baris 157), lalu dua slot anak dipasang di atasnya (164–165). Itu sebabnya <code>+</code> di langkah 3 mengambil <code>a</code> dan <code>b</code>.</dd>
+        <dd>Operator butuh dua operand. Slot miliknya digantikan operator (baris 133), lalu dua slot anak dipasang di atasnya (140–141). Itu sebabnya <code>+</code> di langkah 3 mengambil <code>a</code> dan <code>b</code>.</dd>
       </div>
       <div>
         <dt>Kenapa <code>main</code> memanggil dua-duanya?</dt>
-        <dd>Tidak ada deteksi "pilih salah satu". Baris 492 dan 494 menghasilkan dua boolean, lalu 500–507 menyimpulkan kombinasinya.</dd>
+        <dd>Tidak ada deteksi "pilih salah satu". Baris 468 dan 470 menghasilkan dua boolean, lalu 476–483 menyimpulkan kombinasinya.</dd>
       </div>
       <div>
         <dt>Simbol aneh, misal <code>(</code>?</dt>
-        <dd><code>jenis()</code> (42–47) mengembalikan <code>None</code> → langsung DITOLAK di baris 99 atau 154, tanpa menyentuh stack.</dd>
+        <dd><code>jenis()</code> (18–23) mengembalikan <code>None</code> → langsung DITOLAK di baris 75 atau 130, tanpa menyentuh stack.</dd>
       </div>
       <div>
         <dt>Spasi dan angka?</dt>
-        <dd>Baris 92 dan 140 membuang spasi. Pengecekan per karakter, jadi <code>12</code> dibaca dua operand, bukan angka duabelas.</dd>
+        <dd>Baris 68 dan 116 membuang spasi. Pengecekan per karakter, jadi <code>12</code> dibaca dua operand, bukan angka duabelas.</dd>
       </div>
       <div>
         <dt>Kalau input kosong?</dt>
-        <dd>Quirk: postfix menolak (<code>sisa == 0</code>, baris 127), tapi prefix menerima (<code>stack == [Z0]</code>, baris 171).</dd>
+        <dd>Quirk: postfix menolak (<code>sisa == 0</code>, baris 103), tapi prefix menerima (<code>stack == [Z0]</code>, baris 147).</dd>
       </div>
     </dl>
   </section>
